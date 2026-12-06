@@ -7,7 +7,7 @@ The repository keeps data in two folders.
 
 ## BigQuery exports (data/raw)
 
-Each file was produced by the query named next to it in `queries/`, with no editing afterwards.
+Each file was produced by the query named next to it in `code/queries/`, with no editing afterwards.
 
 | File | Produced by | What it contains | Used by |
 |---|---|---|---|

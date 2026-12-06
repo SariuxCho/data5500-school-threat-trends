@@ -8,6 +8,10 @@ This project studies how viral social media trends turn into threats against sch
 
 The main case is the December 2021 TikTok school threat trend, from 15 November 2021 to 14 January 2022. The 2016 Killer Clown craze, the 2021 Devious Licks trend, the 2026 Cat in the Hat trend and the 2019 Momo scare, used as a control, give the comparison across periods. The classifier covers the 2021 TikTok case, where we collected the article text. The other periods are compared by their daily article counts. 
 
+## Abstract
+
+Viral social media trends sometimes push students to post threats against schools, and the news coverage of these waves is usually measured by counting articles that match words like "school threat." This project tests how reliable that count is. Using the GDELT Global Knowledge Graph through Google BigQuery, 4,995 news links from the December 2021 TikTok school threat trend were collected, cleaned down to 1,554 readable articles, and 136 of them were hand-labeled by three annotators under a written codebook. A TF-IDF and logistic regression classifier sorts the articles into targeted threats, nontargeted threats and unrelated coverage with an average Cohen's kappa of 0.68 over ten splits, against 0.45 for the keyword search, and it was 93% correct on threat versus not a threat in a blind check. About one in six articles the keyword search counts as a student threat is something else. Daily counts for the 2016 Killer Clown and 2026 Cat in the Hat trends, with the 2019 Momo scare as a control, show that the 2021 trend peaked at 10.1 times its normal level and that these waves are getting sharper, not longer.
+
 ## Why a keyword count is not enough
 
 A keyword search for school threats also returns articles about threats against school board members, pandemic closures and shootings with no threat behind them. The share of each period's results that the search itself tags as something other than a student threat:
@@ -46,9 +50,9 @@ The threat decision is the primary analysis. The split between targeted and nont
 
 **The trend changes the coverage.** Outside the peak week, between 71.62% and 100% of threat articles name the school that was threatened. In the week of 13 December that share falls to 39.44%. Coverage moves from individual schools to the trend itself and returns the week after.
 
-![Keyword search against the classifier](figures/10_keyword_vs_classified.png)
+![Keyword search against the classifier](picture/10_keyword_vs_classified.png)
 
-![Targeted share by week](figures/10_targeted_share_by_week.png)
+![Targeted share by week](picture/10_targeted_share_by_week.png)
 
 ## Known limitations
 
@@ -64,17 +68,17 @@ All article data comes from the GDELT Global Knowledge Graph, a free public data
 - Table: `gdelt-bq.gdeltv2.gkg_partitioned`
 - Field definitions: GKG 2.1 codebook
 
-The dataset is public, so anyone with a Google account can run the queries in `queries/`.
+The dataset is public, so anyone with a Google account can run the queries in `code/queries/`.
 
 ## Repository structure
 
 ```
-queries/          One .sql file per query, each with a header explaining what it does
+code/queries/     One .sql file per BigQuery query, each with a header explaining what it does
 data/raw/         Query results, and files that carry human labels
 data/processed/   Files the notebooks produce, plus three hand-made label files (see data/raw/README.md)
-notebooks/        Numbered notebooks, meant to be read in order
+code/             Numbered notebooks, meant to be read in order, plus link_test.py
 docs/             Codebook and the sheet used for the blind verification reading
-figures/          Charts, each named after the notebook that makes it (05_..., 07_...)
+picture/          Charts, each named after the notebook whose results it shows (05_..., 07_...)
 ```
 
 `data/raw/` holds the BigQuery exports and the work people did by hand, such as the annotator sheets and the blind readings in `09_verification_sample.xlsx`. `data/raw/README.md` lists where every data file comes from.
@@ -99,7 +103,7 @@ figures/          Charts, each named after the notebook that makes it (05_..., 0
 ## How to reproduce
 
 1. Install the packages: `pip install -r requirements.txt`
-2. Open Jupyter inside the `notebooks/` folder. Each notebook finds its files in `data/raw/` and `data/processed/` on its own, and saves charts to `figures/`.
+2. Open Jupyter inside the `code/` folder. Each notebook finds its files in `data/raw/` and `data/processed/` on its own, and saves charts to `picture/`.
 3. Run the notebooks in order, from `04_labeling.ipynb` onward. Every file they need is in the repository.
 4. `02_extract_text.ipynb` downloads the article text from the web. Its output, `articles_2021_text.csv` (about 9 MB), is not in the repository, so run notebook 02 first if you want to rerun `03_clean.ipynb` from scratch. Its cleaned result, `articles_2021_clean.csv`, is included.
 5. `08_advanced_model.ipynb` needs XGBoost and sentence-transformers and takes the longest to run.
@@ -107,7 +111,7 @@ figures/          Charts, each named after the notebook that makes it (05_..., 0
 To rebuild the raw data from scratch:
 
 1. Open BigQuery with any Google account. The free sandbox is enough and needs no billing.
-2. Run any file from `queries/`. Every query filters on `_PARTITIONTIME`, which keeps the scanned data inside the free monthly tier.
+2. Run any file from `code/queries/`. Every query filters on `_PARTITIONTIME`, which keeps the scanned data inside the free monthly tier.
 3. Save the result as CSV. The matching file in `data/raw/` shows the expected output.
 
 ## Tools
